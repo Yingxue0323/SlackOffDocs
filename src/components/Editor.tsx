@@ -108,7 +108,19 @@ export default function Editor({ docId }: Props) {
       onCompositionStart={onCompositionStart}
       onCompositionEnd={onCompositionEnd}
       onBeforeInput={onBeforeInput}
-      style={{ minHeight: '80vh', background: 'white', borderRadius: 4, outline: 'none', boxShadow: '0 1px 3px rgba(0,0,0,0.08)', padding: '48px 56px', lineHeight: 1.7, fontSize: 16, whiteSpace: 'pre-wrap' }}
+      style={{ 
+        minHeight: '80vh', 
+        background: 'white', 
+        borderRadius: 4, 
+        outline: 'none', 
+        boxShadow: '0 1px 3px rgba(0,0,0,0.08)', 
+        padding: '96px 96px', // 1.5 inch margins (96px = 1.5 * 64px/inch)
+        lineHeight: 1.15, 
+        fontSize: '14.67px', // 11pt
+        fontFamily: 'Arial, sans-serif',
+        whiteSpace: 'pre-wrap',
+        color: '#202124'
+      }}
       suppressContentEditableWarning
     >
       {visible}

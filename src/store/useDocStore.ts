@@ -10,6 +10,8 @@ type Store = {
   rate: Rate
   titleByDoc: Record<string, string>
   fileNameByDoc: Record<string, string>
+  openTabs: string[]
+  activeTab?: string
 
   setDocId: (id?: string) => void
   reveal: (n: number) => void
@@ -19,6 +21,9 @@ type Store = {
   setFileName: (name: string) => void
   clearCurrent: () => void
   clearDocState: (docId: string) => void
+  addTab: (docId: string) => void
+  removeTab: (docId: string) => void
+  setActiveTab: (docId: string) => void
 }
 
 export const useDocStore = create<Store>()(
@@ -29,6 +34,8 @@ export const useDocStore = create<Store>()(
       titleByDoc: {},
       fileNameByDoc: {},
       rate: { charsPerKeystroke: 2 },
+      openTabs: [],
+      activeTab: undefined,
 
       setDocId: (id) => set({ docId: id }),
       reveal: (n) => {
@@ -77,13 +84,54 @@ export const useDocStore = create<Store>()(
         delete nextNames[id]
         return { docId: undefined, progressByDoc: nextProgress, titleByDoc: nextTitle, fileNameByDoc: nextNames }
       }),
-      clearDocState: (docId) => {
+      clearDocState: async (docId, withDefaultContent = false) => {
+        if (withDefaultContent) {
+          // 为初始tab设置默认内容
+          const defaultContent = `Welcome to FishDoc!
+
+This is your document editor. Start typing to reveal the content gradually, or import a text file to begin reading.
+
+You can use keyboard shortcuts:
+- Type any key to reveal more text
+- Backspace/Delete to go back
+- Ctrl+Tab to switch between tabs
+
+Happy reading!`
+          await writeSource(docId, defaultContent)
+        } else {
+          // 新tab保持空白
+          await writeSource(docId, '')
+        }
         set((s) => ({
           progressByDoc: { ...s.progressByDoc, [docId]: 0 }, 
-          titleByDoc: { ...s.titleByDoc, [docId]: 'Untitled document' }, 
+          titleByDoc: { ...s.titleByDoc, [docId]: withDefaultContent ? 'Welcome to FishDoc' : 'New Document' }, 
           fileNameByDoc: { ...s.fileNameByDoc, [docId]: '' }
         }))
-      }
+      },
+      addTab: (docId) => set((s) => {
+        if (!s.openTabs.includes(docId)) {
+          return { openTabs: [...s.openTabs, docId], activeTab: docId, docId }
+        }
+        return { activeTab: docId, docId }
+      }),
+      removeTab: (docId) => set((s) => {
+        // 如果只有一个tab，不允许关闭
+        if (s.openTabs.length <= 1) {
+          return {}
+        }
+        const newTabs = s.openTabs.filter(id => id !== docId)
+        let newActive = s.activeTab
+        if (s.activeTab === docId) {
+          const index = s.openTabs.indexOf(docId)
+          if (newTabs.length > 0) {
+            newActive = newTabs[Math.max(0, index - 1)]
+          } else {
+            newActive = undefined
+          }
+        }
+        return { openTabs: newTabs, activeTab: newActive, docId: newActive }
+      }),
+      setActiveTab: (docId) => set({ activeTab: docId, docId })
     }),
     {
       name: 'fishdoc-meta',
@@ -93,31 +141,12 @@ export const useDocStore = create<Store>()(
         titleByDoc: s.titleByDoc,
         fileNameByDoc: s.fileNameByDoc,
         rate: s.rate,
+        openTabs: s.openTabs,
+        activeTab: s.activeTab,
       }),
     },
   ),
 )
 export const initDocStore = () => {
-  const urlParams = new URLSearchParams(window.location.search);
-  const isNewWindow = urlParams.get('init') === '1';
-  const hashDocId = window.location.hash.slice(1);
-
-  if (isNewWindow && hashDocId) {
-    const store = useDocStore.getState();
-    store.clearDocState(hashDocId);
-    store.setDocId(hashDocId);
-    urlParams.delete('init');
-    window.history.replaceState(
-      {},
-      document.title,
-      `${window.location.pathname}${urlParams.toString() ? `?${urlParams.toString()}` : ''}#${hashDocId}`
-    );
-  } else if (hashDocId) {
-    useDocStore.getState().setDocId(hashDocId);
-  }
-
-  window.addEventListener('hashchange', () => {
-    const newHashDocId = window.location.hash.slice(1);
-    useDocStore.getState().setDocId(newHashDocId || undefined);
-  });
+  // 初始化逻辑现在在App组件中处理
 }

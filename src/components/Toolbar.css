@@ -3,7 +3,7 @@
   color: #444746;
   font-weight: 500;
   border-radius: 4px;
-  padding: 0 4px;
+  padding: 1px 6px;
   cursor: text;
   border: 1px solid transparent;
   display: inline-block;
@@ -19,15 +19,17 @@
   content: "Rename";
   position: absolute;
   top: 100%;
-  left: 0;
+  left: 50%;
+  transform: translateX(-50%);
   margin-top: 4px;
-  padding: 2px 6px;
+  padding: 4px 8px;
   font-size: 12px;
   color: #fff;
-  background: rgba(0, 0, 0, 0.7);
-  border-radius: 2px;
+  background: #333;
+  border-radius: 4px;
   white-space: nowrap;
   pointer-events: none;
+  z-index: 1000;
 }
 
 .doc-title-edit {
@@ -41,4 +43,102 @@
   border: 1px solid #1a73e8;
   appearance: none;
   -webkit-appearance: none;
+}
+
+/* Toolbar button styles */
+.toolbar-button {
+  height: 32px;
+  border-radius: 4px;
+  background: transparent;
+  border: 1px solid transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.toolbar-button:hover {
+  background: #f1f3f4;
+}
+
+.toolbar-icon-button {
+  min-width: 32px;
+  padding: 4px;
+}
+
+.toolbar-text-button {
+  padding: 4px 8px;
+  font-size: 13px;
+  color: #58595b;
+}
+
+.toolbar-active-button {
+  background: #f1f3f4;
+  border: 1px solid #dadce0;
+  padding: 4px 8px;
+  font-size: 13px;
+}
+
+.toolbar-separator {
+  width: 1px;
+  height: 24px;
+  background: #dadce0;
+  margin: 0 8px;
+}
+
+/* Menu item styles */
+.menu-item {
+  font-size: 14px;
+  font-weight: normal;
+  margin: 0;
+  padding: 2px 7px;
+  border-radius: 4px;
+  color: #202124;
+  transition: background-color 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.menu-item-file {
+  cursor: pointer;
+}
+
+.menu-item:hover {
+  /* No hover effect for regular menu items */
+}
+
+.menu-item-file:hover {
+  background-color: #f1f3f4;
+}
+
+/* Share button styles */
+.share-button {
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 18px;
+  background: #1a73e8;
+  border: 1px solid #1669d9;
+  color: white;
+  display: inline-flex;
+  align-items: center;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.share-button:hover {
+  background: #1557b0;
+  border-color: #134a9b;
+}
+
+/* Avatar styles */
+.avatar {
+  margin-left: 16px;
+  height: 40px;
+  width: 40px;
+  border-radius: 20px;
+  object-fit: cover;
+  display: block;
 }
