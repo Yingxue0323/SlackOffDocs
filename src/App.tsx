@@ -66,7 +66,7 @@ export default function App() {
     const handleKeyDown = (e: KeyboardEvent) => {
       // 如果焦点在输入元素中，不处理快捷键
       const activeElement = document.activeElement;
-      if (activeElement && (activeElement.tagName === 'INPUT' || activeElement.tagName === 'TEXTAREA' || activeElement.contentEditable === 'true')) {
+      if (activeElement && activeElement instanceof HTMLElement && (activeElement.tagName === 'INPUT' || activeElement.tagName === 'TEXTAREA' || activeElement.contentEditable === 'true')) {
         return;
       }
 
